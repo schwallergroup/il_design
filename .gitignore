@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+
+# PyTorch Geometric caches, rebuilt from the split files
+gmolprop/data/03_model_input/**/processed_*/
+# default output folder of split.py
+gmolprop/data/03_model_input/IL_article/regenerated_splits/
+# default output of predict_gamma.py for the example input
+examples/*_pred.csv

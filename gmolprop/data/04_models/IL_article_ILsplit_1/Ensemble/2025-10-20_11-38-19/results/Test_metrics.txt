@@ -1,0 +1,22 @@
+
+
+### mae ###
+	Ln_IDAC_Exp:      0.2168127           
+
+### mse ###
+	Ln_IDAC_Exp:      0.1169884           
+
+### rmse ###
+	Ln_IDAC_Exp:      0.3420357           
+
+### mape ###
+	Ln_IDAC_Exp:      1524480606208.0000000
+
+### r2 ###
+	Ln_IDAC_Exp:      0.9635782           
+
+### maxe ###
+	Ln_IDAC_Exp:      2.5760553           
+
+### expl_var ###
+	Ln_IDAC_Exp:      0.9640938           

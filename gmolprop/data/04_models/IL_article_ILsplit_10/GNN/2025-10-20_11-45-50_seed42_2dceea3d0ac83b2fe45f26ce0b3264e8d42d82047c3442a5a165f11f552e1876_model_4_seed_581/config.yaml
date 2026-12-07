@@ -1,0 +1,232 @@
+hydra_version: ${hydra:runtime.version}
+model_name: IL_article
+random_seed: 581
+task_type: regression
+task_name: ${model_name}_ILsplit_${Data.split}
+verbose: true
+model_type: GNN
+save_dir: ./data/04_models/IL_article_ILsplit_10/GNN/2025-10-20_11-45-50_seed42_2dceea3d0ac83b2fe45f26ce0b3264e8d42d82047c3442a5a165f11f552e1876_model_4_seed_581
+tag: ''
+Logging:
+  log_wandb: false
+  wandb_checkpoint_run: null
+  wandb_checkpoint_frzn_run: null
+  wandb_entity: ''
+  wandb_project: ${task_name}
+  wandb_tags: ${tag}
+  experiment_name: ${Model.type}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+Data:
+  model_input_path: ${model_name}
+  path: ./data/03_model_input/${Data.model_input_path}/split_IL_${Data.split}/Train
+  val_path: false
+  test_path: ./data/03_model_input/${Data.model_input_path}/split_IL_${Data.split}/Test
+  csv_separator: ','
+  train_fraction: 0.9
+  val_fraction: 0.1
+  test_fraction: null
+  task_type: ${task_type}
+  atom_features:
+  - type
+  - aromatic_1class
+  - ring_1class
+  - hybridization
+  - formal_charge
+  - num_hs
+  bond_features:
+  - type
+  - conj_1class
+  - ring_1class
+  feature_has_unknown_key: false
+  graph_descriptors: []
+  multi_graph_self_interaction: true
+  multi_graph_inter_features:
+  - HB
+  multi_graph_intra_features:
+  - HB
+  descriptor_transformation: []
+  smiles_columns:
+  - SMILES_IL
+  - Solute_Smiles
+  extra_input_columns:
+  - - normalized_T
+  target_columns:
+  - Ln_IDAC_Exp
+  targets_transformation:
+  - null
+  targets_to_train:
+  - Ln_IDAC_Exp
+  num_targets: ${len:${oc.select:Data.targets_to_train}}
+  num_classes: null
+  target_norm_subtrahent: null
+  target_norm_denumerator: null
+  descriptor_norm_subtrahent: null
+  descriptor_norm_denumerator: null
+  pre_transform: ${pre_transform:${Model.conv_type}, ${Model.num_input_smiles}, ${Model.multi_graph_layer},
+    ${Data.multi_graph_self_interaction}, ${Data.multi_graph_intra_features}, ${Data.multi_graph_inter_features}}
+  weight_based_split: false
+  split: 10
+Model:
+  type: GNN
+  num_input_smiles: 2
+  pool_type: add
+  num_convs: 3
+  conv_type: GINEConv
+  share_embedding: false
+  multi_graph_layer: cat
+  multi_graph_conv_type: NNConv
+  multi_graph_pool_type: cat
+  use_gru: true
+  multi_gru: false
+  dim_fingerprint: 256
+  activation: LeakyReLU
+  dropout: 0.0
+  targets_to_train: ${Data.targets_to_train}
+  num_targets: ${len:${oc.select:Data.targets_to_train}}
+  targets_transformation: ${Data.targets_transformation}
+  extra_input_columns: ${Data.extra_input_columns}
+  multi_channel_MLP: false
+  task_type: ${task_type}
+  num_classes: ${Data.num_classes}
+  binary_class_threshold: 0.5
+  num_node_features: 26
+  num_edge_features: 6
+  num_graph_descriptors: ${len:${oc.select:Data.graph_descriptors}}
+  num_multi_graph_edge_features: ${len:${oc.select:Data.multi_graph_inter_features}}
+  descriptor_transformation: ${Data.descriptor_transformation}
+  random_seed: ${random_seed}
+  full_deterministic: false
+  input_featurization_atom:
+    type:
+      C: 6
+      'N': 7
+      O: 8
+      S: 16
+      F: 9
+      B: 5
+      P: 15
+      Si: 14
+      Cl: 17
+      Br: 35
+      Al: 13
+      Sb: 51
+    aromatic_1class:
+      false: 0
+      true: 1
+    ring_1class:
+      false: 0
+      true: 1
+    hybridization:
+      HybridizationType.SP3: 4
+      HybridizationType.SP2: 3
+      HybridizationType.SP: 2
+      HybridizationType.SP3D2: 7
+    formal_charge:
+      0: 4
+      1: 5
+      -1: 3
+      3: 7
+    num_hs:
+      3: 3
+      2: 2
+      0: 0
+      1: 1
+  input_featurization_bond:
+    type:
+      BondType.SINGLE: 0
+      BondType.AROMATIC: 3
+      BondType.TRIPLE: 2
+      BondType.DOUBLE: 1
+    conj_1class:
+      false: 0
+      true: 1
+    ring_1class:
+      false: 0
+      true: 1
+  input_descriptors_graph: ${Data.graph_descriptors}
+  descriptor_norm_subtrahent: []
+  descriptor_norm_denumerator: []
+  output_norm_subtrahent:
+  - 0.0
+  output_norm_denumerator:
+  - 1.0
+Ensemble:
+  seed_list:
+  - 42
+  - 85
+  - 123
+  - 456
+  - 581
+  - 1959
+  - 8639
+  - 9124
+  - 5471
+  - 32925
+  - 24
+  - 94
+  - 392
+  - 454
+  - 831
+  - 8342
+  - 7583
+  - 1324
+  - 3888
+  - 94524
+  - 93333
+  - 93271
+  - 37223
+  - 56273
+  - 93255
+  - 89344
+  - 45183
+  - 66122
+  - 38393
+  - 97439
+  - 423943
+  - 482331
+  - 381315
+  - 958331
+  - 938653
+  - 753839
+  - 832912
+  - 842932
+  - 854666
+  - 134843
+  num_models: 10
+  save_dir: ./data/04_models/${task_name}/Ensemble/${now:%Y-%m-%d}_${now:%H-%M-%S}${tag}
+  model_source_list:
+  - ./data/04_models/IL_article_ILsplit_10/GNN/2025-10-20_11-45-50_seed42_2dceea3d0ac83b2fe45f26ce0b3264e8d42d82047c3442a5a165f11f552e1876_model_0_seed_42
+  - ./data/04_models/IL_article_ILsplit_10/GNN/2025-10-20_11-45-50_seed42_2dceea3d0ac83b2fe45f26ce0b3264e8d42d82047c3442a5a165f11f552e1876_model_1_seed_85
+  - ./data/04_models/IL_article_ILsplit_10/GNN/2025-10-20_11-45-50_seed42_2dceea3d0ac83b2fe45f26ce0b3264e8d42d82047c3442a5a165f11f552e1876_model_2_seed_123
+  - ./data/04_models/IL_article_ILsplit_10/GNN/2025-10-20_11-45-50_seed42_2dceea3d0ac83b2fe45f26ce0b3264e8d42d82047c3442a5a165f11f552e1876_model_3_seed_456
+Training:
+  epochs: 200
+  train_batch_size: 512
+  val_batch_size: 512
+  early_stopping_patience: 30
+  lr: 0.001
+  lr_factor: 0.8
+  lr_patience: 3
+  lr_min: 1.0e-07
+  optim: adam
+  momenutum: 0.9
+  metric: ${default_metric:${task_type}}
+  extra_metrics: ${default_extra_metrics:${task_type}}
+  huber_loss: false
+Transfer_learning:
+  active: false
+  pretrained_model_path: null
+  pretrained_config_path: null
+  reuse_data_transformation: null
+  freeze_mol_embedding: false
+Applicability_domain:
+  method: null
+  type: post-training
+Result_analysis:
+  pred_to_csv: true
+  save_result_metric: true
+  plotting: true
+  save_dir_results: ${save_dir}/results/
+AD_Method:
+  SVM_gamma: scale
+  SVM_nu: 0.01
+  SVM_tol: 1.0e-10

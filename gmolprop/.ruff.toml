@@ -1,0 +1,21 @@
+line-length = 88
+indent-width = 4
+
+[lint]
+# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
+# Unlike Flake8, Ruff doesn't enable pycodestyle warnings (`W`) or
+# McCabe complexity (`C901`) by default.
+select = ["ALL"] # enable ALL rule sets
+ignore = [
+    "COM812", # missing-trailing-comma (may cause conflicts when used with the formatter: `ruff format`)
+    "T201", # Checks for print statements.
+]
+
+flake8-quotes.inline-quotes = "single"
+
+# Enabling a convention will disable all rules that are not included in the specified convention.
+# As such, the intended workflow is to enable a convention and then selectively enable or disable any additional rules on top of it.
+pydocstyle.convention = "google"
+
+[format]
+quote-style = "single"

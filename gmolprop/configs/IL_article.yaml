@@ -1,0 +1,50 @@
+defaults:
+  - defaultconfig
+  - _self_
+
+model_name: IL_article
+task_name: ${model_name}_${Data.split}
+random_seed: 42
+
+Data:
+  split: 1
+  path: "./data/03_model_input/${Data.model_input_path}/split_${Data.split}/Train"
+  test_path: "./data/03_model_input/${Data.model_input_path}/split_${Data.split}/Test"
+  csv_separator: ","
+  val_path: False
+  train_fraction: 0.9
+  val_fraction: 0.1
+  test_fraction: null
+  smiles_columns: ["SMILES_IL", "Solute_Smiles"]
+  target_columns: ["Ln_IDAC_Exp"]
+  targets_transformation: [null]
+  targets_to_train: ["Ln_IDAC_Exp"]
+  extra_input_columns: [["normalized_T"]]
+  atom_features: ["type", "aromatic_1class", "ring_1class", "hybridization", "formal_charge", "num_hs"] # 
+  bond_features: ["type", "conj_1class", "ring_1class"]
+
+Training:
+  epochs: 200
+  train_batch_size: 512
+  val_batch_size: 512 # This is only limited by hardware specs and does not affect the model
+
+Ensemble:
+  num_models: 10
+
+Model:
+  conv_type: "GINEConv"
+  share_embedding: False
+  multi_graph_layer: "cat"
+  multi_graph_pool_type: "cat"
+  dim_fingerprint: 256
+  use_gru: True
+
+Result_analysis:
+  pred_to_csv: True
+  save_result_metric: True
+  plotting: True
+
+Applicability_domain:
+  method: null
+
+

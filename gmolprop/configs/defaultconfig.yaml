@@ -1,0 +1,145 @@
+hydra:
+  job:
+    chdir: False
+  run:
+    dir: ${save_dir}
+
+# Hydra
+hydra_version: ${hydra:runtime.version}
+
+# General
+model_name: defaultconfig
+random_seed: 1234
+task_type: "regression" # options: regression, classification
+task_name: "${model_name}_prediction"
+verbose: True # intensive logging
+model_type: GNN # only option
+save_dir: ./data/04_models/${task_name}/${model_type}/${now:%Y-%m-%d}_${now:%H-%M-%S}_seed${random_seed}${tag}_${hash:${Data}, ${Model}, ${Training}, ${Transfer_learning}}
+tag: ""
+
+# Logging
+Logging:
+  log_wandb: False
+  wandb_checkpoint_run: null
+  wandb_checkpoint_frzn_run: null
+  wandb_entity: ""
+  wandb_project: ${task_name}
+  wandb_tags: ${tag}
+  experiment_name: ${Model.type}_${now:%Y-%m-%d}_${now:%H-%M-%S}
+
+# Data
+Data:
+  model_input_path: ${model_name}
+  path: "./data/03_model_input/${Data.model_input_path}/Train"
+  val_path: False
+  test_path: "./data/03_model_input/${Data.model_input_path}/Test"
+  csv_separator: ","
+  train_fraction: 0.7
+  val_fraction: 0.15
+  test_fraction: 0.15 # if test_path is not False, train + val fraction should be 1!
+  task_type: ${task_type}
+  atom_features: ["type", "aromatic_1class", "ring_1class", "hybridization", "formal_charge", "num_hs", "chirality"] # 
+  bond_features: ["type", "conj_1class", "ring_1class", "stereo"]
+  feature_has_unknown_key: False
+  graph_descriptors: [] # ['Crippen_logP', 'TPSA', 'HB', 'Crippen_MR'] # TODO: name consistently, add scaler
+  multi_graph_self_interaction: True
+  multi_graph_inter_features: ["HB"]
+  multi_graph_intra_features: ["HB"]
+  descriptor_transformation: [] # options: norm, null
+  smiles_columns: ["Smiles"] # according to csv
+  extra_input_columns: # [["<mol_feature_1>", "<mol_feature_2>"], ["null"]] # additional features at graph (molecular) level (e.g., Temperature or pressure) that will be attached to the molecular fingerprint vector 
+  target_columns: ["<property_1>", "<property_2>"] # according to csv
+  targets_transformation: ["norm", null] # options: norm, null
+  targets_to_train: ["<property_2>"] # according to target columns
+  num_targets: ${len:${oc.select:Data.targets_to_train}} 
+  num_classes: null # in case of classification
+  target_norm_subtrahent: 
+  target_norm_denumerator: 
+  descriptor_norm_subtrahent:
+  descriptor_norm_denumerator:
+  pre_transform: ${pre_transform:${Model.conv_type}, ${Model.num_input_smiles}, ${Model.multi_graph_layer}, ${Data.multi_graph_self_interaction}, ${Data.multi_graph_intra_features}, ${Data.multi_graph_inter_features}}
+  weight_based_split: False # TODO: rename to split_type
+
+# Model Defaults
+Model:
+  type: 'GNN'
+  num_input_smiles: ${len:${oc.select:Data.smiles_columns}}
+  pool_type: "add" # options: add, max, mean, set2set
+  num_convs: 3
+  conv_type: "NNConv" # options: NNConv, GINEConv # TODO: add 
+  share_embedding: False
+  multi_graph_layer: "GNN" # options: cat, GNN
+  multi_graph_conv_type: "NNConv" # options: NNConv ()
+  multi_graph_pool_type: "cat" # options: no_pooling, add, mean, TODO: cat
+  use_gru: True
+  multi_gru: False
+  dim_fingerprint: 64
+  activation: "LeakyReLU" # options: LeakyReLU, ReLU, ELU
+  dropout: 0.0
+  targets_to_train: ${Data.targets_to_train}
+  num_targets: ${len:${oc.select:Data.targets_to_train}}
+  targets_transformation: ${Data.targets_transformation}
+  extra_input_columns: ${Data.extra_input_columns} 
+  multi_channel_MLP: False 
+  task_type: ${task_type}
+  num_classes: ${Data.num_classes} # only for classification, 
+  binary_class_threshold: 0.5 # only for binary classification
+  num_node_features: 
+  num_edge_features:
+  num_graph_descriptors: ${len:${oc.select:Data.graph_descriptors}}
+  num_multi_graph_edge_features: ${len:${oc.select:Data.multi_graph_inter_features}}
+  descriptor_transformation: ${Data.descriptor_transformation}
+  random_seed: ${random_seed}
+  full_deterministic: False
+  input_featurization_atom:
+  input_featurization_bond:
+  input_descriptors_graph: ${Data.graph_descriptors}
+  descriptor_norm_subtrahent:
+  descriptor_norm_denumerator:
+  output_norm_subtrahent:
+  output_norm_denumerator:
+
+Ensemble:
+  seed_list: [42, 85, 123, 456, 581, 1959, 8639, 9124, 5471, 32925, 24, 94, 392, 454, 831, 8342, 7583, 1324, 3888, 94524, 93333, 93271, 37223, 56273, 93255, 89344, 45183, 66122, 38393, 97439, 423943, 482331, 381315, 958331, 938653, 753839, 832912, 842932, 854666, 134843] # seed list requires minimum #<num_models> entries
+  num_models: 5
+  save_dir: ./data/04_models/${task_name}/Ensemble/${now:%Y-%m-%d}_${now:%H-%M-%S}${tag}
+  model_source_list: []
+
+Training:
+  # Training Defaults
+  epochs: 300
+  train_batch_size: 4
+  val_batch_size: 64 # This is only limited by hardware specs and does not affect the model
+  early_stopping_patience: 30
+  lr: 0.001
+  lr_factor: 0.8
+  lr_patience: 3
+  lr_min: 0.0000001
+  optim: "adam"
+  momenutum: 0.9
+  metric: ${default_metric:${task_type}}
+  extra_metrics: ${default_extra_metrics:${task_type}}
+  huber_loss: False
+
+Transfer_learning: 
+  active: False
+  pretrained_model_path:
+  pretrained_config_path:
+  reuse_data_transformation: 
+  freeze_mol_embedding: False
+
+Applicability_domain:
+  method: 'SVM'
+  type: 'post-training'
+
+Result_analysis:
+  pred_to_csv: True
+  save_result_metric: True
+  plotting: True
+  save_dir_results: ${save_dir}/results/
+
+AD_Method:
+  # AD Method Defaults
+  SVM_gamma: "scale"
+  SVM_nu: 0.01
+  SVM_tol: 1e-10

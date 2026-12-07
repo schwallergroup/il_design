@@ -1,0 +1,43 @@
+
+
+### mae ###
+	Ln_IDAC_Exp:      
+		mean:            0.0492624           
+		std:             0.0020824           
+		median:          0.0489557           
+
+### mse ###
+	Ln_IDAC_Exp:      
+		mean:            0.0114445           
+		std:             0.0019585           
+		median:          0.0106814           
+
+### rmse ###
+	Ln_IDAC_Exp:      
+		mean:            0.1066438           
+		std:             0.0089193           
+		median:          0.1033508           
+
+### mape ###
+	Ln_IDAC_Exp:      
+		mean:            574583013376.0000000
+		std:             273332764672.0000000
+		median:          513575747584.0000000
+
+### r2 ###
+	Ln_IDAC_Exp:      
+		mean:            0.9964957           
+		std:             0.0005789           
+		median:          0.9963825           
+
+### maxe ###
+	Ln_IDAC_Exp:      
+		mean:            2.1503146           
+		std:             1.0002601           
+		median:          1.9892259           
+
+### expl_var ###
+	Ln_IDAC_Exp:      
+		mean:            0.9964978           
+		std:             0.0005796           
+		median:          0.9963917           
